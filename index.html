@@ -1,0 +1,294 @@
+# archer-ai <!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#04131f">
+<title>ARCHER AI</title>
+<style>
+:root{--c:#2de2ff;--bg:#04131f;--card:#071e30cc;--line:#14c8e855;--g:#2dff9a;--o:#ff8a3d;--r:#ff3d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#d8f6ff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:2px;color:var(--c);text-shadow:0 0 12px var(--c)}
+.pill{border:1px solid var(--g);color:var(--g);border-radius:10px;padding:6px 12px;font-size:12px;background:#0a2a1f}
+.row{display:flex;gap:10px}
+.btn{flex:1;border:1px solid var(--c);background:var(--card);color:var(--c);padding:12px;border-radius:10px;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.dim{opacity:.45}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;backdrop-filter:blur(4px)}
+.card h4{margin:0 0 8px;font-size:12px;letter-spacing:2px;color:#fff}
+#tr{max-height:150px;overflow:auto;font-size:14px;line-height:1.5}
+#tr .m{margin:4px 0;display:flex;flex-direction:column}
+#tr .who{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--c)}
+#tr .you .who{color:#fff;text-align:right}
+#tr .you{align-items:flex-end;text-align:right}
+.mid{display:flex;gap:10px;align-items:stretch}
+.nodes{display:flex;flex-direction:column;gap:10px;width:42%}
+.node{border:1px solid;border-radius:10px;padding:12px;font-weight:800;font-size:13px;letter-spacing:1px;background:var(--card);text-align:left;cursor:pointer}
+.n1{color:var(--c);border-color:var(--c)}.n2{color:var(--o);border-color:var(--o)}.n3{color:var(--g);border-color:var(--g)}.n4{color:#fff;border-color:#cfe}
+.orbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.seg span{padding:6px 10px;cursor:pointer}
+.seg .on{background:var(--c);color:#032}
+canvas{width:100%;max-width:230px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:radial-gradient(#0b3550,#04131f)}
+.ctl{display:flex;justify-content:center;align-items:center;gap:12px}
+.stop{border:1px solid var(--r);color:var(--r);background:#2a0b14;border-radius:10px;padding:10px 16px;font-weight:800;font-size:12px;letter-spacing:1px}
+.mic{width:54px;height:54px;border-radius:50%;border:2px solid var(--c);background:#052438;color:var(--c);font-size:22px}
+.mic.on{background:var(--c);color:#032;box-shadow:0 0 22px var(--c)}
+.tasks .t{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.tasks .t i{width:12px;height:12px;border:2px solid var(--c);border-radius:50%;display:inline-block;flex:none;cursor:pointer}
+.tasks .t.done i{background:var(--c)}.tasks .t.done span{text-decoration:line-through;opacity:.5}
+#st{font-size:12px;color:#8fd;text-align:center;min-height:16px}
+#sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:9}
+#sheet.show{display:flex}
+#sheet .in{width:100%;max-width:520px;margin:0 auto;background:#06192a;border:1px solid var(--c);border-radius:18px 18px 0 0;padding:16px;max-height:80vh;overflow:auto}
+#sheet h3{margin:0 0 10px;color:var(--c)}
+input,textarea,select{width:100%;background:#031521;border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px;font-size:14px;margin:4px 0 10px;font-family:inherit}
+label{font-size:12px;color:#8fd}
+.li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.x{color:var(--r);cursor:pointer;font-weight:800}
+.small{font-size:12px;color:#8fd;line-height:1.5}
+.btn.on{background:var(--c);color:#032}
+#pv{display:none;position:fixed;right:10px;bottom:10px;width:96px;height:128px;object-fit:cover;border:2px solid var(--c);border-radius:12px;z-index:5;background:#000;box-shadow:0 0 14px var(--c)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="brand">◆ ARCHER AI</div><div class="pill" id="pill">● অফলাইন</div></header>
+  <div class="row">
+    <button class="btn" id="bcam" onclick="toggleCam()">📷 LIVE CAMERA</button>
+    <button class="btn" id="bscr" onclick="toggleScreen()">🖥 SHARE SCREEN</button>
+  </div>
+  <div class="card"><h4>TRANSCRIPT</h4><div id="tr"></div></div>
+  <div class="mid">
+    <div class="nodes">
+      <button class="node n1" onclick="openMemory()">🧠 MEMORY</button>
+      <button class="node n2" onclick="openChat()">💬 CHAT</button>
+      <button class="node n3" onclick="openSoul()">🌱 SOUL</button>
+      <button class="node n4" onclick="openSettings()">⚙ SETTING</button>
+    </div>
+    <div class="orbwrap">
+      <div class="seg" id="seg"><span data-g="orb" class="on">Orb</span><span data-g="female">Female</span><span data-g="male">Male</span></div>
+      <canvas id="cv" width="460" height="460"></canvas>
+    </div>
+  </div>
+  <div id="st">মাইক চাপো আর কথা বলো</div>
+  <div class="ctl">
+    <button class="stop" onclick="stopAll()">● STOP AI</button>
+    <button class="mic" id="mic" onclick="toggleMic()">🎤</button>
+  </div>
+  <div class="card tasks"><h4>TODAY TASKS</h4><div id="tl"></div>
+    <div class="row" style="margin-top:8px"><input id="nt" placeholder="নতুন টাস্ক..." style="margin:0"><button class="btn" style="flex:none;padding:0 16px" onclick="addTask()">+</button></div>
+  </div>
+</div>
+<video id="pv" playsinline muted autoplay></video>
+<input type="file" id="fi" accept="image/*" style="display:none">
+<div id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sin"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEF={key:'',model:'gemini-flash-latest',gender:'orb',soul:'তুমি আর্চার, একজন বন্ধুত্বপূর্ণ AI অ্যাসিস্ট্যান্ট। সবসময় সহজ, ছোট বাংলায় (২-৩ বাক্যে) উত্তর দাও। মার্কডাউন বা বিশেষ চিহ্ন ব্যবহার করো না।'};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let S={...DEF,...load('archer_s',{})}, mem=load('archer_m',[]), tasks=load('archer_t',[]), hist=[];
+const save=()=>{localStorage.setItem('archer_s',JSON.stringify(S));localStorage.setItem('archer_m',JSON.stringify(mem));localStorage.setItem('archer_t',JSON.stringify(tasks))};
+let state='idle', ctrl=null, rec=null, listening=false;
+
+/* ---------- Orb ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');const N=520;
+const pts=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.399963;return[Math.cos(a)*r,y,Math.sin(a)*r]});
+const cols={orb:[45,226,255],female:[255,120,210],male:[90,150,255]};
+let t0=0;
+function draw(t){
+  t0=t/1000;const W=cv.width,c=W/2;cx.clearRect(0,0,W,W);
+  let amp=state==='speaking'?.18+.14*Math.sin(t0*9)+.06*Math.sin(t0*23):state==='listening'?.08+.06*Math.sin(t0*4):state==='thinking'?.05+.05*Math.sin(t0*12):.025*Math.sin(t0*1.5);
+  const R=W*.34*(1+amp),ry=t0*.5,rx=.35+.15*Math.sin(t0*.4),[r,g,b]=cols[S.gender]||cols.orb;
+  for(const p of pts){
+    let [x,y,z]=p;
+    let X=x*Math.cos(ry)+z*Math.sin(ry),Z=-x*Math.sin(ry)+z*Math.cos(ry);
+    let Y=y*Math.cos(rx)-Z*Math.sin(rx);Z=y*Math.sin(rx)+Z*Math.cos(rx);
+    const k=(Z+1)/2,s=1+k*1.9;
+    cx.fillStyle=`rgba(${r},${g},${b},${.2+k*.8})`;
+    cx.beginPath();cx.arc(c+X*R,c+Y*R,s,0,6.283);cx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+document.querySelectorAll('#seg span').forEach(s=>{
+  if(s.dataset.g===S.gender){document.querySelectorAll('#seg span').forEach(x=>x.classList.remove('on'));s.classList.add('on')}
+  s.onclick=()=>{S.gender=s.dataset.g;document.querySelectorAll('#seg span').forEach(x=>x.classList.remove('on'));s.classList.add('on');save()}
+});
+
+/* ---------- UI helpers ---------- */
+function setState(s,msg){state=s;$('pill').textContent=s==='idle'?'● রেডি':s==='listening'?'● শুনছি':s==='thinking'?'● ভাবছি':'● বলছি';if(msg!==undefined)$('st').textContent=msg}
+setState('idle');
+function addMsg(who,text){
+  const d=document.createElement('div');d.className='m '+(who==='YOU'?'you':'ai');
+  d.innerHTML='<span class="who"></span><span class="tx"></span>';
+  d.querySelector('.who').textContent=who==='YOU'?'YOU':'ARCHER';d.querySelector('.tx').textContent=text;
+  $('tr').appendChild(d);$('tr').scrollTop=1e6;
+}
+/* ---------- Camera / Screen ---------- */
+let stream=null,kind=null,pendingImg=null,camFace='environment';
+const pv=$('pv');
+function stopMedia(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  kind=null;pv.style.display='none';pv.srcObject=null;
+  $('bcam').classList.remove('on');$('bscr').classList.remove('on');
+}
+async function startCam(){
+  stopMedia();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace},audio:false});
+    pv.srcObject=stream;pv.style.display='block';kind='cam';$('bcam').classList.add('on');
+    $('st').textContent='ক্যামেরা চালু। কথা বললে ছবি দেখে উত্তর দেবে (ছোট ভিউতে চাপলে ক্যামেরা ঘুরবে)';
+  }catch(e){$('st').textContent='ক্যামেরা চালু হলো না: '+e.name+' (অনুমতি দাও)'}
+}
+function toggleCam(){if(kind==='cam'){stopMedia();$('st').textContent='ক্যামেরা বন্ধ';return}startCam()}
+pv.onclick=()=>{if(kind==='cam'){camFace=camFace==='environment'?'user':'environment';startCam()}};
+async function toggleScreen(){
+  if(kind==='screen'){stopMedia();$('st').textContent='স্ক্রিন শেয়ার বন্ধ';return}
+  if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
+    try{
+      stopMedia();
+      stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+      pv.srcObject=stream;pv.style.display='block';kind='screen';$('bscr').classList.add('on');
+      stream.getVideoTracks()[0].onended=stopMedia;
+      $('st').textContent='স্ক্রিন শেয়ার চালু';return;
+    }catch(e){stopMedia()}
+  }
+  $('st').textContent='ফোনের ব্রাউজারে লাইভ স্ক্রিন শেয়ার নেই। একটা স্ক্রিনশট/ছবি বেছে নাও';
+  $('fi').click();
+}
+$('fi').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const bm=await createImageBitmap(f);const w=Math.min(900,bm.width),h=Math.round(bm.height*w/bm.width);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);
+    pendingImg=c.toDataURL('image/jpeg',.75).split(',')[1];
+    $('st').textContent='ছবি রেডি ✔ এখন মাইকে প্রশ্ন করো';
+  }catch(err){$('st').textContent='ছবি পড়া গেলো না'}
+  e.target.value='';
+};
+function grabFrame(){
+  if(pendingImg){const p=pendingImg;pendingImg=null;return p}
+  if(!stream||!pv.videoWidth)return null;
+  const w=Math.min(640,pv.videoWidth),h=Math.round(pv.videoHeight*w/pv.videoWidth);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(pv,0,0,w,h);
+  return c.toDataURL('image/jpeg',.7).split(',')[1];
+}
+function buildContents(){
+  const c=hist.map(x=>({...x}));
+  const img=grabFrame();
+  if(img){const last=c[c.length-1];last.parts=[...last.parts,{inlineData:{mimeType:'image/jpeg',data:img}}]}
+  return c;
+}
+function openSheet(html){$('sin').innerHTML=html;$('sheet').classList.add('show')}
+function closeSheet(){$('sheet').classList.remove('show')}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Tasks ---------- */
+function renderTasks(){
+  $('tl').innerHTML=tasks.length?'':'<div class="small">কোনো টাস্ক নেই</div>';
+  tasks.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='t'+(t.d?' done':'');
+    d.innerHTML='<i></i><span></span><b class="x" style="margin-left:auto">✕</b>';
+    d.querySelector('span').textContent=t.t;
+    d.querySelector('i').onclick=()=>{t.d=!t.d;save();renderTasks()};
+    d.querySelector('b').onclick=()=>{tasks.splice(i,1);save();renderTasks()};
+    $('tl').appendChild(d);
+  });
+}
+function addTask(text){const v=(text||$('nt').value).trim();if(!v)return;tasks.push({t:v,d:false});$('nt').value='';save();renderTasks()}
+renderTasks();
+
+/* ---------- Panels ---------- */
+function openSettings(){
+  openSheet(`<h3>⚙ Settings</h3>
+  <label>Gemini API Key</label><input id="k" type="password" placeholder="AIza... বা AQ...." value="${esc(S.key)}">
+  <label>মডেলের নাম</label><input id="md" value="${esc(S.model)}">
+  <div class="small">key শুধু তোমার ফোনেই (localStorage) থাকে। মডেল কাজ না করলে AI Studio-তে দেখা নাম এখানে বসাও।</div><br>
+  <button class="btn" style="width:100%" onclick="S.key=$('k').value.trim();S.model=$('md').value.trim()||DEF.model;save();closeSheet();setState('idle','সেভ হয়েছে ✔')">সেভ করো</button>`);
+}
+function openSoul(){
+  openSheet(`<h3>🌱 Soul (ব্যক্তিত্ব)</h3>
+  <textarea id="sl" rows="6">${esc(S.soul)}</textarea>
+  <button class="btn" style="width:100%" onclick="S.soul=$('sl').value;save();closeSheet()">সেভ করো</button>`);
+}
+function openMemory(){
+  const rows=mem.map((m,i)=>`<div class="li"><span>${esc(m)}</span><span class="x" onclick="mem.splice(${i},1);save();openMemory()">✕</span></div>`).join('')||'<div class="small">কিছু মনে নেই। বলো: "মনে রাখো আমার নাম ...".</div>';
+  openSheet(`<h3>🧠 Memory</h3>${rows}<br><input id="nm" placeholder="নতুন কিছু মনে রাখাও..."><button class="btn" style="width:100%" onclick="if($('nm').value.trim()){mem.push($('nm').value.trim());save();openMemory()}">যোগ করো</button>`);
+}
+function openChat(){
+  openSheet(`<h3>💬 Chat</h3><input id="ci" placeholder="এখানে লিখে পাঠাও..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" style="width:100%" onclick="sendChat()">পাঠাও</button>`);
+  setTimeout(()=>$('ci').focus(),50);
+}
+function sendChat(){const v=$('ci').value.trim();if(!v)return;closeSheet();handle(v)}
+
+/* ---------- Voice ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function toggleMic(){
+  if(listening){rec&&rec.stop();return}
+  if(!SR){$('st').textContent='এই ব্রাউজারে মাইক সাপোর্ট নেই। Chrome ব্যবহার করো।';return}
+  stopSpeaking();
+  rec=new SR();rec.lang='bn-BD';rec.interimResults=true;rec.continuous=false;
+  let fin='';
+  rec.onstart=()=>{listening=true;$('mic').classList.add('on');setState('listening','শুনছি... বলো')};
+  rec.onresult=e=>{let tmp='';for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript}$('st').textContent=(fin+tmp)||'শুনছি...'};
+  rec.onerror=e=>{$('st').textContent='মাইক সমস্যা: '+e.error+(e.error==='not-allowed'?' (মাইকের অনুমতি দাও)':'')};
+  rec.onend=()=>{listening=false;$('mic').classList.remove('on');if(fin.trim())handle(fin.trim());else if(state==='listening')setState('idle','মাইক চাপো আর কথা বলো')};
+  try{rec.start()}catch(e){}
+}
+function stopSpeaking(){speechSynthesis.cancel()}
+function speak(text){
+  const clean=text.replace(/[*#_`>~]/g,'');
+  const u=new SpeechSynthesisUtterance(clean);u.lang='bn-IN';
+  const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('bn'))||speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('hi'));
+  if(v)u.voice=v;
+  u.pitch=S.gender==='female'?1.25:S.gender==='male'?.8:1;u.rate=1;
+  u.onstart=()=>setState('speaking','বলছি...');
+  u.onend=u.onerror=()=>setState('idle','মাইক চাপো আর কথা বলো');
+  speechSynthesis.speak(u);
+}
+function stopAll(){
+  if(ctrl)ctrl.abort();stopSpeaking();
+  if(rec&&listening)rec.abort();
+  setState('idle','থামানো হয়েছে');
+}
+
+/* ---------- Brain ---------- */
+async function handle(text){
+  addMsg('YOU',text);
+  let m;
+  if((m=text.match(/^(?:মনে রাখো|মনে রাখ|remember)[,:\s]*(.+)/i))){mem.push(m[1]);save();return reply('ঠিক আছে, মনে রাখলাম।')}
+  if((m=text.match(/^(?:টাস্ক যোগ করো|টাস্ক যোগ কর|add task)[,:\s]*(.+)/i))){addTask(m[1]);return reply('টাস্ক যোগ করেছি।')}
+  if(!S.key){reply('আগে Settings-এ Gemini API key বসাও।',true);return openSettings()}
+  setState('thinking','ভাবছি...');
+  hist.push({role:'user',parts:[{text}]});hist=hist.slice(-12);
+  const sys=S.soul+(mem.length?'\n\nব্যবহারকারী সম্পর্কে যা মনে রাখা আছে:\n- '+mem.join('\n- '):'')+(tasks.length?'\n\nআজকের টাস্ক: '+tasks.map(t=>t.t+(t.d?' (শেষ)':'')).join(', '):'');
+  ctrl=new AbortController();
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent`,{
+      method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':S.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:buildContents()})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||r.status);
+    const ans=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim()||'কিছু বলতে পারলাম না।';
+    hist.push({role:'model',parts:[{text:ans}]});
+    reply(ans);
+  }catch(e){
+    if(e.name==='AbortError')return;
+    hist.pop();
+    addMsg('ARCHER','সমস্যা: '+e.message);setState('idle','ভুল হয়েছে — Settings-এ key/মডেল দেখো');
+  }
+}
+function reply(t,silent){addMsg('ARCHER',t);if(!silent)speak(t);else setState('idle')}
+speechSynthesis.onvoiceschanged=()=>{};
+addMsg('ARCHER','হ্যালো! আমি আর্চার। মাইক চাপো আর কথা বলো।');
+</script>
+</body>
+  </html>
